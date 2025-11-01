@@ -10,9 +10,7 @@ import {
 import { addResizeEvent } from "./addResizeEvent";
 import { OrbitControls } from "three/examples/jsm/Addons.js";
 import { tick } from "./tick";
-import { createPlane } from "./floor";
-import { cemetry } from "./cemetry";
-import { house } from "./house";
+import { particles } from "./particles";
 
 export const CONSTS = {
   FOV: 45,
@@ -25,28 +23,19 @@ const canvas = document.getElementById("canvas") as HTMLElement;
 
 const stats = new Stats();
 stats.showPanel(0);
+document.body.appendChild(stats.dom);
 
 const renderer = new WebGLRenderer({ canvas });
 renderer.setSize(CONSTS.width, CONSTS.height);
 
 const scene = new Scene();
 const camera = new PerspectiveCamera(CONSTS.FOV, CONSTS.width / CONSTS.height);
-camera.position.z = 40;
-camera.position.y = 15;
+camera.position.z = 5;
+camera.position.y = 0;
 const controls = new OrbitControls(camera, renderer.domElement);
 const axes = new AxesHelper();
 
-const floor = createPlane();
-const cemetryMesh = cemetry();
-const houseMesh = house();
-scene.add(
-  camera,
-  axes,
-  floor,
-  houseMesh,
-  cemetryMesh,
-  new AmbientLight("white", 5)
-);
+scene.add(particles(), new AmbientLight("white", 5), axes);
 
 addResizeEvent(CONSTS, renderer, camera);
 tick(stats, controls, renderer, scene, camera);
