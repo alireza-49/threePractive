@@ -1,11 +1,11 @@
 import Stats from "three/examples/jsm/libs/stats.module.js";
 import "./style.css";
 import {
-  AmbientLight,
-  AnimationMixer,
   AxesHelper,
   Clock,
+  CubeTextureLoader,
   DirectionalLight,
+  EquirectangularReflectionMapping,
   PerspectiveCamera,
   Raycaster,
   Scene,
@@ -17,6 +17,7 @@ import {
   DRACOLoader,
   GLTFLoader,
   OrbitControls,
+  RGBELoader,
 } from "three/examples/jsm/Addons.js";
 import { createSphere } from "./createSphere";
 
@@ -26,6 +27,10 @@ export const CONSTS = {
   height: window.innerHeight,
   rotation: Math.PI * 0.2,
 };
+
+// const cubeTxtuLoader = new CubeTextureLoader();
+
+const rgbeLoader = new RGBELoader();
 
 const canvas = document.getElementById("canvas") as HTMLElement;
 
@@ -37,34 +42,27 @@ const renderer = new WebGLRenderer({ canvas });
 renderer.setSize(CONSTS.width, CONSTS.height);
 
 const scene = new Scene();
+
 const camera = new PerspectiveCamera(CONSTS.FOV, CONSTS.width / CONSTS.height);
 camera.position.z = 10;
 camera.position.y = 0;
 const controls = new OrbitControls(camera, renderer.domElement);
 const axes = new AxesHelper();
 
-const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath("/draco/");
+rgbeLoader.load("/environmentMaps/0/2k.hdr", (hdri) => {
+  hdri.mapping = EquirectangularReflectionMapping;
+  scene.environment = hdri;
+  scene.background = hdri;
+});
 
 const gltfLoader = new GLTFLoader();
-gltfLoader.setDRACOLoader(dracoLoader);
-let mixer;
-gltfLoader.load("/models/Fox/glTF/Fox.gltf", (file) => {
-  mixer = new AnimationMixer(file.scene);
-  const action = mixer.clipAction(file.animations[2]);
-  action.play();
-  file.scene.scale.set(0.01, 0.01, 0.01);
+
+gltfLoader.load("/models/FlightHelmet/glTF/FlightHelmet.gltf", (file) => {
+  file.scene.scale.set(5, 5, 5);
   scene.add(file.scene);
 });
 
-scene.add(new DirectionalLight("white", 5), axes, createSphere());
-
-const rayCaster = new Raycaster();
-const origin = new Vector3(5, 0, 0);
-const direction = new Vector3(-10, 0, 0);
-rayCaster.set(origin, direction);
-
-console.log(rayCaster.intersectObject(scene.children[2]));
+scene.add(new DirectionalLight("white", 5), axes);
 
 addResizeEvent(CONSTS, renderer, camera);
 
@@ -74,7 +72,6 @@ const tick = () => {
   const delta = clock.getDelta();
   controls.update(delta);
   renderer.render(scene, camera);
-  mixer?.update(delta);
   requestAnimationFrame(() => tick());
   stats.end();
 };
