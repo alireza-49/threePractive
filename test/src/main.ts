@@ -1,13 +1,17 @@
 import Stats from "three/examples/jsm/libs/stats.module.js";
 import "./style.css";
 import {
+  ACESFilmicToneMapping,
   AxesHelper,
   Clock,
   CubeTextureLoader,
   DirectionalLight,
   EquirectangularReflectionMapping,
+  PCFShadowMap,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   Raycaster,
+  ReinhardToneMapping,
   Scene,
   Vector3,
   WebGLRenderer,
@@ -20,6 +24,7 @@ import {
   RGBELoader,
 } from "three/examples/jsm/Addons.js";
 import { createSphere } from "./createSphere";
+import GUI from "lil-gui";
 
 export const CONSTS = {
   FOV: 45,
@@ -38,8 +43,15 @@ const stats = new Stats();
 stats.showPanel(0);
 document.body.appendChild(stats.dom);
 
-const renderer = new WebGLRenderer({ canvas });
+const renderer = new WebGLRenderer({
+  canvas,
+  antialias: window.devicePixelRatio > 1 ? false : true,
+});
 renderer.setSize(CONSTS.width, CONSTS.height);
+renderer.toneMapping = ReinhardToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = PCFSoftShadowMap;
 
 const scene = new Scene();
 
@@ -62,7 +74,9 @@ gltfLoader.load("/models/FlightHelmet/glTF/FlightHelmet.gltf", (file) => {
   scene.add(file.scene);
 });
 
-scene.add(new DirectionalLight("white", 5), axes);
+const light = new DirectionalLight("white", 10);
+light.position.set(5, 5, 0);
+scene.add(axes, light);
 
 addResizeEvent(CONSTS, renderer, camera);
 
