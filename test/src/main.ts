@@ -3,6 +3,7 @@ import "./style.css";
 import {
   AmbientLight,
   AxesHelper,
+  BufferAttribute,
   BufferGeometry,
   Clock,
   DoubleSide,
@@ -62,9 +63,8 @@ const points = Array(10000)
   .fill(1)
   .map(() => Math.random());
 
-geo.setAttribute("position");
-const mesh = new Mesh(planeGeo, shader);
-mesh.rotation.x = Math.PI * 0.5;
+geo.setAttribute("position", new BufferAttribute(new Float32Array(points), 3));
+const mesh = new Mesh(geo, shader);
 
 scene.add(axes, mesh, new AmbientLight("white", 10));
 
@@ -74,7 +74,6 @@ const clock = new Clock();
 const tick = () => {
   stats.begin();
   const delta = clock.getDelta();
-  mesh.material.uniforms.time.value = clock.elapsedTime;
   controls.update(delta);
   renderer.render(scene, camera);
   requestAnimationFrame(() => tick());
