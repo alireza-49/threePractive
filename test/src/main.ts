@@ -3,6 +3,7 @@ import "./style.css";
 import {
   AmbientLight,
   AxesHelper,
+  BufferGeometry,
   Clock,
   DoubleSide,
   Mesh,
@@ -55,7 +56,13 @@ const shader = new RawShaderMaterial({
   },
 });
 
-const planeGeo = new PlaneGeometry(5, 5, 128, 128);
+const geo = new BufferGeometry();
+
+const points = Array(10000)
+  .fill(1)
+  .map(() => Math.random());
+
+geo.setAttribute("position");
 const mesh = new Mesh(planeGeo, shader);
 mesh.rotation.x = Math.PI * 0.5;
 
