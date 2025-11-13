@@ -1,30 +1,23 @@
 import Stats from "three/examples/jsm/libs/stats.module.js";
 import "./style.css";
 import {
-  ACESFilmicToneMapping,
+  AmbientLight,
   AxesHelper,
   Clock,
-  CubeTextureLoader,
-  DirectionalLight,
-  EquirectangularReflectionMapping,
-  PCFShadowMap,
-  PCFSoftShadowMap,
+  DoubleSide,
+  Mesh,
+  MeshStandardMaterial,
   PerspectiveCamera,
-  Raycaster,
-  ReinhardToneMapping,
+  PlaneGeometry,
+  RawShaderMaterial,
   Scene,
-  Vector3,
   WebGLRenderer,
 } from "three";
 import { addResizeEvent } from "./addResizeEvent";
-import {
-  DRACOLoader,
-  GLTFLoader,
-  OrbitControls,
-  RGBELoader,
-} from "three/examples/jsm/Addons.js";
-import { createSphere } from "./createSphere";
-import GUI from "lil-gui";
+import { OrbitControls } from "three/examples/jsm/Addons.js";
+import { AmbientLightNode } from "three/webgpu";
+import fragmentShader from "./shaders/fragment.glsl";
+import vertexShader from "./shaders/vertexShader.glsl";
 
 export const CONSTS = {
   FOV: 45,
@@ -32,10 +25,6 @@ export const CONSTS = {
   height: window.innerHeight,
   rotation: Math.PI * 0.2,
 };
-
-// const cubeTxtuLoader = new CubeTextureLoader();
-
-const rgbeLoader = new RGBELoader();
 
 const canvas = document.getElementById("canvas") as HTMLElement;
 
@@ -48,35 +37,29 @@ const renderer = new WebGLRenderer({
   antialias: window.devicePixelRatio > 1 ? false : true,
 });
 renderer.setSize(CONSTS.width, CONSTS.height);
-renderer.toneMapping = ReinhardToneMapping;
-renderer.toneMappingExposure = 1;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = PCFSoftShadowMap;
 
 const scene = new Scene();
 
 const camera = new PerspectiveCamera(CONSTS.FOV, CONSTS.width / CONSTS.height);
 camera.position.z = 10;
-camera.position.y = 0;
+camera.position.y = 4;
 const controls = new OrbitControls(camera, renderer.domElement);
 const axes = new AxesHelper();
 
-rgbeLoader.load("/environmentMaps/0/2k.hdr", (hdri) => {
-  hdri.mapping = EquirectangularReflectionMapping;
-  scene.environment = hdri;
-  scene.background = hdri;
+const shader = new RawShaderMaterial({
+  fragmentShader,
+  vertexShader,
+  side: DoubleSide,
+  uniforms: {
+    time: { value: 0 },
+  },
 });
 
-const gltfLoader = new GLTFLoader();
+const planeGeo = new PlaneGeometry(5, 5, 128, 128);
+const mesh = new Mesh(planeGeo, shader);
+mesh.rotation.x = Math.PI * 0.5;
 
-gltfLoader.load("/models/FlightHelmet/glTF/FlightHelmet.gltf", (file) => {
-  file.scene.scale.set(5, 5, 5);
-  scene.add(file.scene);
-});
-
-const light = new DirectionalLight("white", 10);
-light.position.set(5, 5, 0);
-scene.add(axes, light);
+scene.add(axes, mesh, new AmbientLight("white", 10));
 
 addResizeEvent(CONSTS, renderer, camera);
 
@@ -84,6 +67,7 @@ const clock = new Clock();
 const tick = () => {
   stats.begin();
   const delta = clock.getDelta();
+  mesh.material.uniforms.time.value = clock.elapsedTime;
   controls.update(delta);
   renderer.render(scene, camera);
   requestAnimationFrame(() => tick());
