@@ -11,6 +11,7 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
+  Points,
   RawShaderMaterial,
   Scene,
   WebGLRenderer,
@@ -43,8 +44,7 @@ renderer.setSize(CONSTS.width, CONSTS.height);
 const scene = new Scene();
 
 const camera = new PerspectiveCamera(CONSTS.FOV, CONSTS.width / CONSTS.height);
-camera.position.z = 10;
-camera.position.y = 4;
+camera.position.set(150, 40, 150);
 const controls = new OrbitControls(camera, renderer.domElement);
 const axes = new AxesHelper();
 
@@ -57,16 +57,7 @@ const shader = new RawShaderMaterial({
   },
 });
 
-const geo = new BufferGeometry();
-
-const points = Array(10000)
-  .fill(1)
-  .map(() => Math.random());
-
-geo.setAttribute("position", new BufferAttribute(new Float32Array(points), 3));
-const mesh = new Mesh(geo, shader);
-
-scene.add(axes, mesh, new AmbientLight("white", 10));
+scene.add(axes, new AmbientLight("white", 10));
 
 addResizeEvent(CONSTS, renderer, camera);
 

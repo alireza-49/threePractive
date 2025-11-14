@@ -9,5 +9,5 @@ void main() {
     vec4 viewPosition =   viewMatrix * modelPosition;
     vec4 projectionPosition = projectionMatrix * viewPosition;
     gl_Position = projectionPosition;
-    gl_PointSize = 0.1;
+    gl_PointSize = 1.0;
 }
